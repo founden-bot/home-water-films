@@ -21,7 +21,7 @@ film({
     o += reading(during(t, at("year") - 0.2, at("old") - 0.35), t < at("made") - 0.1 ? "Year first, then the week" : "Made in September 2018",
       [{ s: "18", hot: go(t, at("year", "first"), 0.35) }, { s: "36", hot: go(t, at("week", "next"), 0.35), color: C.navy }, { s: "111786352", dim: go(t, at("year"), 0.4) }],
       [{ i: 0, dx: -60, p: goOut(t, at("year", "year")), head: "2018", sub: "year 18" }, { i: 1, dx: 110, p: goOut(t, at("week", "week")), head: "Week 36", sub: "early September", color: C.navy }]);
-    o += reading(during(t, at("old") - 0.1, at("two") - 0.35), "Before about 2008: month letter, then the year",
+    o += reading(during(t, at("old") - 0.1, at("two") - 0.35), "Before about 2008: month, then year",
       [{ s: "E", hot: go(t, at("old", "that letter"), 0.35) }, { s: "07", hot: go(t, at("old", "two digits"), 0.35), color: C.navy }, { s: "A135491", dim: 1 }],
       [{ i: 0, dx: -80, p: goOut(t, at("may") - 0.1), head: "May", sub: "letter E, the 5th" }, { i: 1, dx: 90, p: goOut(t, at("may", "07")), head: "2007", sub: "year 07", color: C.navy }]);
     o += reading(during(t, at("two") - 0.1, at("chart") - 0.35), "Two letters: the second one is the month",
@@ -29,7 +29,7 @@ film({
       [{ i: 0, dx: -190, p: goOut(t, at("two", "second")), head: "Factory", sub: "letter A", color: "#6B7683" }, { i: 1, dx: 10, p: goOut(t, at("two", "June")), head: "June", sub: "letter F" }, { i: 2, dx: 140, p: goOut(t, at("two", "2004")), head: "2004", sub: "year 04", color: C.navy }]);
     o += letters(during(t, at("chart") - 0.1, at("brands") - 0.35), "The month letters on older tanks", [MONTHS.slice(0, 6), MONTHS.slice(6)], null, "A letter in front of a newer code (year, then week) is not a date: skip it");
     const b = during(t, at("brands") - 0.1, at("life") - 0.35);
-    if (b > 0) o += g(`opacity="${b}"`, title(1, "Same code: year, then week", 300) + ["State", "American", "Reliance", "Whirlpool", "Kenmore, many"].map((n, i) => { const q = goOut(t, at("brands") + i * 0.35, 0.5), x = 260 + (i % 3) * 480 + (i > 2 ? 240 : 0), y = 420 + Math.floor(i / 3) * 210; return rect(x, y + (1 - q) * 30, 440, 170, C.card, 28, `filter="url(#lift2)" opacity="${q}"`) + text(x + 220, y + 104 + (1 - q) * 30, n, 54, { weight: 800, fill: C.navy, anchor: "middle", opacity: q }); }).join(""));
+    if (b > 0) o += g(`opacity="${b}"`, title(1, "Same code: year, then week", 300) + ["State", "American", "Reliance", "Whirlpool", "Many Kenmore"].map((n, i) => { const q = goOut(t, at("brands") + i * 0.35, 0.5), x = 260 + (i % 3) * 480 + (i > 2 ? 240 : 0), y = 420 + Math.floor(i / 3) * 210; return rect(x, y + (1 - q) * 30, 440, 170, C.card, 28, `filter="url(#lift2)" opacity="${q}"`) + text(x + 220, y + 104 + (1 - q) * 30, n, 54, { weight: 800, fill: C.navy, anchor: "middle", opacity: q }); }).join(""));
     o += lifeScene(t, at) + address("aosmith", during(t, at("year"), at("page") - 0.4));
     return o + pageScene(t, at, { slug: "aosmith", file: "shot-aosmith.png", lead: "Type it in, and the page reads it", small: "Not affiliated with A. O. Smith", head: "How old is yours?", sub: "Type in the serial number: the date it was made, its age and its warranty", note: "WaterDamageRepair.Now is not affiliated with A. O. Smith. Date codes from InterNACHI, Energy Trust of Oregon and the Building Intelligence Center." });
   },
