@@ -1,6 +1,6 @@
 /* Whether a water heater is still under its maker's warranty: how long, counted from when, for whom, and what it pays. */
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "Is your water heater still under warranty? Find out before you pay for a new one." },
     { id: "years", text: "Most tank heaters come with 6 or 10 years. Some have 12.", say: "Most tank heaters come with six or ten years. Some have twelve." },

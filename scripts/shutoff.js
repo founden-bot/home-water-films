@@ -1,6 +1,6 @@
 /* How to shut off the water to a house: where the main valve is, how each kind closes, and what to do when it will not. */
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "Water running where it shouldn't? One valve stops all of it. Here is where to find it, and how to close it." },
     { id: "where", text: "It is usually where the water pipe comes into the house. In a basement or crawl space, look by the front wall." },

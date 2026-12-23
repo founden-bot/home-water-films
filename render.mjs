@@ -83,7 +83,7 @@ else {
     await Promise.all(Array.from({ length: WORKERS }, (_, k) => { const p = join(out, `part-${k}.mp4`); parts.push(p); return new Promise((ok, no) => new Worker(fileURLToPath(import.meta.url), { workerData: { slug, times, total, first: k * size, count: Math.min(size, frames - k * size), out: p } }).on("error", no).on("exit", (c) => (c ? no(new Error(`worker ${c}`)) : ok()))); }));
     const pcm = Buffer.alloc(Math.round(total * RATE) * 2); for (const l of lines) l.pcm.copy(pcm, Math.round(l.start * RATE) * 2);
     writeFileSync(join(out, "voice.pcm"), pcm); writeFileSync(join(out, "parts.txt"), parts.map((p) => `file '${p}'\n`).join(""));
-    execFileSync(FF, ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "parts.txt"), "-f", "s16le", "-ar", String(RATE), "-ac", "1", "-i", join(out, "voice.pcm"), "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", join(out, "film.mp4")]);
+    execFileSync(FF, ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "parts.txt"), "-f", "s16le", "-ar", String(RATE), "-ac", "1", "-i", join(out, "voice.pcm"), "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,volume=2.8dB,alimiter=limit=0.84:level=false", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", join(out, "film.mp4")]);
     parts.forEach((p) => unlinkSync(p)); unlinkSync(join(out, "voice.pcm"));
     writeFileSync(join(out, `${lang}.srt`), captions(lines));
     writeFileSync(join(out, "times.json"), JSON.stringify({ seconds: total, lines: lines.map(({ id, start, dur, text }) => ({ id, start, dur, text })) }, null, 1));

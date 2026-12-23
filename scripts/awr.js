@@ -1,6 +1,6 @@
 /* The letter from American Water Resources: what it is, what the plan pays for, and what to ask first. */
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "Did you get a letter from American Water Resources about your water line? It is not a bill." },
     { id: "real", text: "The company is real. But the letter is an offer. If you ignore it, you owe nothing." },

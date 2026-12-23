@@ -1,6 +1,6 @@
 /* Water heater leaking from the bottom: what to shut off first, then where it comes from. */
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "Water under your water heater? Shut two things off first. Then find out where it comes from." },
     { id: "gas", text: "First, the heat. On a gas heater, turn the control on the front to Off. Then close the valve on the gas pipe, so it sits across the pipe." },
@@ -77,6 +77,6 @@ film({
     o += S(null, at("tank", "that can't", -0.2), at("serial"), "Rusted tank: replace the heater", null);
     o += S("4", at("serial", "read", -0.2), at("page"), "Read the serial number first", "The maker may still owe you a tank or parts");
     o += address("leak", go(t, at("gas"), 0.5) * (1 - go(t, at("page") - 0.4, 0.4)));
-    return o + closing(t, at("page", "", -0.25), "leak", "Type in the serial number", "Its age, whether the maker's warranty still runs, and a number for a local plumber", "WaterDamageRepair.Now is not a plumber or a maker. The number connects you to independent local companies.");
+    return o + sheet(go(t, at("page") - 0.3, 0.5)) + pageScene(t, at, { slug: "leak", file: "shot-leak.png", lead: "Type it in, and the page reads it", small: "Rheem, A. O. Smith, Bradford White and more", from: "you'll see", after: 4.6, head: "How old is yours?", sub: "Its age, whether the maker's warranty still runs, and a number for a local plumber", note: "WaterDamageRepair.Now is not a plumber or a maker. The number connects you to independent local companies." });
   },
 });

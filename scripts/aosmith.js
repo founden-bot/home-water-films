@@ -1,7 +1,7 @@
 /* How old an A. O. Smith water heater is: year and week since about 2008, a month letter and the year before that. */
 const MONTHS = [..."ABCDEFGHJKLM"].map((l, i) => [l, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][i]]);
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "How old is your A. O. Smith water heater? The date it was made is in its serial number." },
     { id: "label", text: "Look for the label on the side of the tank, and find the line that says serial number.", gap: 0.5 },

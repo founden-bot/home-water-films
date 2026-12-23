@@ -1,6 +1,6 @@
 /* How old a Rheem water heater is: the month and year in its serial number, and the factory letter that changes the reading. */
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "How old is your Rheem water heater? The date it was made is hidden in its serial number." },
     { id: "label", text: "Look for the label on the side of the tank, and find the line that says serial number.", gap: 0.5 },

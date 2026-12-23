@@ -292,8 +292,8 @@ function findLabel(t, at, o) {
 const lifeScene = (t, at) => { const l = during(t, at("life") - 0.1, at("page") - 0.35); return l <= 0 ? "" : g(`opacity="${l}"`, title(1, "How long a tank lasts", 210) + life(clamp((t - at("life", "usually")) / 2.6), 480, 12, null) + title(goOut(t, at("life", "three out")), "3 out of 4 fail before they are 12", 800, 64)); };
 /** The page that does it for you: its picture on a phone with its address, then the closing picture. */
 function pageScene(t, at, o) {
-  const p = go(t, at("page") - 0.2, 0.5), end = at("page", "you get", o.after ?? 3.2);
-  return (p > 0 && t < end + 0.8 ? phone(p, 1180, 80, 920, o.file, go(t, at("page", "you get", -0.2), 1.6)) + g(`opacity="${p}"`, wrap(o.lead, 80, 900, 800).map((q, i) => text(130, 360 + i * 94, q, 80, { weight: 800 })).join("") + (() => { const a = `waterdamagerepair.now/${o.slug}`, w = widthOf(a, 46, 750) + 110; return rect(130, 600, w, 116, C.blue, 58) + text(130 + w / 2, 676, a, 46, { fill: "#fff", weight: 750, anchor: "middle" }); })() + text(130, 790, o.small, 30, { weight: 500, fill: C.muted })) : "") +
+  const p = go(t, at("page") - 0.2, 0.5), from = o.from ?? "you get", end = at("page", from, o.after ?? 3.2);
+  return (p > 0 && t < end + 0.8 ? phone(p, 1180, 80, 920, o.file, go(t, at("page", from, -0.2), 1.6)) + g(`opacity="${p}"`, wrap(o.lead, 80, 900, 800).map((q, i) => text(130, 360 + i * 94, q, 80, { weight: 800 })).join("") + (() => { const a = `waterdamagerepair.now/${o.slug}`, w = widthOf(a, 46, 750) + 110; return rect(130, 600, w, 116, C.blue, 58) + text(130 + w / 2, 676, a, 46, { fill: "#fff", weight: 750, anchor: "middle" }); })() + text(130, 790, o.small, 30, { weight: 500, fill: C.muted })) : "") +
     closing(t, end, o.slug, o.head, o.sub, o.note);
 }
 

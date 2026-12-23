@@ -1,7 +1,7 @@
 /* How old a Bradford White water heater is: two letters, the twenty-year round they run in, and the count of digits that settles it. */
 const YEARS = [..."ABCDEFGHJKLMNPSTWXYZ"].map((l, i) => [l, String(2004 + i), String(1984 + i)]);
 film({
-  cover: 0,
+  cover: 1.5,
   lines: [
     { id: "hook", text: "How old is your Bradford White water heater? Two letters in the serial number tell you." },
     { id: "label", text: "Look for the label on the side of the tank, and find the line that says serial number.", gap: 0.5 },
