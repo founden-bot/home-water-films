@@ -67,7 +67,7 @@ function valve(x, y, kind, p, o = {}) {
   return body + circle(x, y, 50, "none", `stroke="${col}" stroke-width="17"`) + spokes + circle(x, y, 16, "#6B7683");
 }
 /** The same round valve, small, on a wall. */
-const valveSmall = (x, y) => rect(x - 60, y - 9, 120, 18, "#AEB8C4") + g(`transform="translate(${x} ${y}) scale(.42) translate(${-x} ${-y})"`, valve(x, y, "round", 0, { color: C.hot }));
+const valveSmall = (x, y) => g(`transform="translate(${x} ${y}) scale(.42) translate(${-x} ${-y})"`, valve(x, y, "round", 0, { color: C.hot }));
 /** A curved arrow that says which way to turn. */
 function turn(x, y, r, from, to, p, col = C.blue) {
   if (p <= 0) return "";
@@ -304,8 +304,8 @@ function pageScene(t, at, o) {
  * street: 0..1 (the pipe before the main valve; stays live), meter: 0..1 closed, taps: 0..1 (both open), burst: 0..1, lit: the buried pipe lit up }.
  */
 function house(s) {
-  const soil = "#D8C9B2", wall = "#FFFFFF", slab = "#8C97A4", t = s.t, live = s.live ?? 1, street = s.street ?? 1;
-  const pipe = (d, on, w = 20) => path(d, "#AEB8C4", w + 6) + path(d, "#D5DBE2", w) + (on > 0 ? path(d, C.water, w, `stroke-opacity="${on}"`) + path(d, "#FFFFFF", 5, `stroke-dasharray="3 47" stroke-dashoffset="${-t * 90}" stroke-opacity="${0.75 * on}"`) : "");
+  const soil = "#D8C9B2", wall = "#FFFFFF", slab = "#8C97A4", t = s.t, moves = s.still ? s.still : t, live = s.live ?? 1, street = s.street ?? 1;
+  const pipe = (d, on, w = 20) => path(d, "#AEB8C4", w + 6) + path(d, "#D5DBE2", w) + (on > 0 ? path(d, C.water, w, `stroke-opacity="${on}"`) + path(d, "#FFFFFF", 5, `stroke-dasharray="3 47" stroke-dashoffset="${-moves * 90}" stroke-opacity="${0.75 * on}"`) : "");
   const tap = (x, y, open) => rect(x - 130, y, 260, 142, "#C8D2DD", 8) + rect(x - 142, y - 14, 284, 18, "#8FA0B2", 6) + rect(x - 126, y + 14, 120, 114, "#DCE4EC", 6) + rect(x + 6, y + 14, 120, 114, "#DCE4EC", 6) + path(`M${x - 30} ${y - 16} V${y - 74} Q${x - 30} ${y - 100} ${x} ${y - 100} Q${x + 26} ${y - 100} ${x + 26} ${y - 76}`, "#7B8794", 15) + (open > 0 ? path(`M${x + 26} ${y - 66} V${y - 18}`, C.water, 10 * open + 1, `stroke-opacity="${open}"`) : "");
   let o = rect(-2400, -1200, 6400, 2140, "url(#wallG)") + rect(-2400, 930, 6400, 1500, soil) + rect(-2400, 930, 3000, 24, "#8DB27A") + rect(2190, 930, 1900, 24, "#8DB27A") + rect(-2400, 918, 1520, 40, "#6B7683", 4) + [0, 1, 2, 3, 4, 5].map((i) => rect(-2300 + i * 260, 934, 120, 7, "#E8ECF1")).join("");
   // Garage, house, basement, roof
@@ -317,10 +317,10 @@ function house(s) {
   // The pipe from the street, through the meter, to the main valve
   o += pipe("M-2400 1110 H-20", street) + pipe("M-20 1110 H160 V1200 H740 V1080", street * (1 - (s.meter ?? 0)));
   if (s.lit) o += path("M160 1200 H600", C.hot, 34, `stroke-opacity="${0.28 * s.lit}"`) + path("M160 1200 H600", C.hot, 8, `stroke-opacity="${s.lit}" stroke-dasharray="22 20"`);
-  o += circle(-100, 1100, 52, "#C9A24B", `stroke="#8C6E2C" stroke-width="6"`) + circle(-100, 1100, 36, "#fff") + path(`M-100 1100 L${-100 + 24 * Math.cos(t * live * 1.6)} ${1100 + 24 * Math.sin(t * live * 1.6)}`, C.hot, 5);
+  o += circle(-100, 1100, 52, "#C9A24B", `stroke="#8C6E2C" stroke-width="6"`) + circle(-100, 1100, 36, "#fff") + path(`M-100 1100 L${-100 + 24 * Math.cos(moves * 1.6)} ${1100 + 24 * Math.sin(moves * 1.6)}`, C.hot, 5);
   for (const [x, c, q] of [[-206, "#8C97A4", 0], [2, C.blue, s.meter ?? 0]]) o += rect(x - 22, 1092, 44, 36, "url(#steelH)", 6) + g(`transform="rotate(${90 * q} ${x} 1086)"`, rect(x - 26, 1078, 52, 14, c, 7));
   // Up through the house, and to each tap and the heater
-  o += pipe("M740 1080 V990 H820 V470 H1250 V400", live) + pipe("M820 850 H1250 V770", live) + pipe("M820 990 H1535 V1090", live) + pipe("M1250 990 V1190", live) + pipe("M740 990 H610", live, 14);
+  o += pipe("M740 1080 V990 H820 V470 H1250 V424", live) + pipe("M820 850 H1250 V790", live) + pipe("M820 990 H1535 V1090", live) + pipe("M1250 990 V1208", live) + pipe("M740 990 H610", live, 14);
   o += path("M592 880 H560", "#7B8794", 14) + path("M610 990 V880 H592", "#AEB8C4", 14) + rect(536, 868, 34, 24, "#C9A24B", 5) + rect(544, 888, 14, 20, "#C9A24B", 3) + circle(560, 862, 12, C.blue);
   o += tap(1250, 780, (s.taps ?? 0) * (s.water ?? 1)) + tap(1250, 414, (s.taps ?? 0) * (s.water ?? 1)) + tap(1250, 1198, (s.taps ?? 0) * (s.water ?? 1));
   o += rect(1470, 1100, 130, 236, "url(#tank)", 18) + `<path d="M1470 1124 V1118 Q1470 1100 1488 1100 H1582 Q1600 1100 1600 1118 V1124 Z" fill="url(#tankCap)"/>` + rect(1470, 1312, 130, 24, "url(#tankCap)", 8) + rect(1500, 1160, 70, 60, "#fff", 4, `stroke="#C2CAD4" stroke-width="2"`) + rect(1510, 1172, 40, 7, C.navy, 3) + rect(1510, 1188, 50, 5, "#C2CAD4", 2) + rect(1510, 1200, 50, 5, "#C2CAD4", 2);

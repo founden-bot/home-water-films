@@ -16,7 +16,7 @@ film({
     // The letter
     const L = 1 - go(t, at("pipe") - 0.35, 0.4);
     if (L > 0) {
-      const up = goOut(t, 0.05, 1.1), y = mix(500, 90, up), x = 1010, stampP = goOut(t, at("hook", "not a bill"), 0.3), k = mix(1.5, 1, stampP);
+      const up = goOut(t, 0.05, 1.1), y = mix(500, 90, up), x = 1100, stampP = goOut(t, at("hook", "not a bill"), 0.3), k = mix(1.5, 1, stampP);
       o += g(`opacity="${L}"`, rect(0, 0, W, H, "#E9EEF3") + rect(x, y, 720, 930, "#fff", 10, `filter="url(#lift)"`) + text(x + 60, y + 100, "American Water Resources", 40, { weight: 800, fill: C.navy }) + rect(x + 60, y + 130, 600, 4, C.line) + text(x + 60, y + 210, "About your water line", 44, { weight: 800 }) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => rect(x + 60, y + 256 + i * 40, [600, 580, 610, 420, 0, 600, 560, 300][i], 14, "#D9DFE7", 7)).join("") + rect(x + 60, y + 610, 600, 190, "#F6F7F9", 10, `stroke="${C.line}" stroke-width="3" stroke-dasharray="12 10"`) + [0, 1, 2].map((i) => rect(x + 90, y + 650 + i * 44, [300, 420, 220][i], 14, "#D9DFE7", 7)).join("") +
         (stampP > 0 ? g(`transform="translate(${x + 380} ${y + 480}) rotate(-11) scale(${k})"`, rect(-290, -78, 580, 156, "#fff", 18, `stroke="${C.hot}" stroke-width="10" fill-opacity=".94" opacity="${stampP}"`) + text(0, 28, "NOT A BILL", 84, { weight: 800, fill: C.hot, anchor: "middle", opacity: stampP, spacing: 2 })) : "") + text(x + 660, y + 900, "Illustration", 22, { weight: 500, fill: C.soft, anchor: "end" }));
       const facts = [["The company is real", at("real", "real", -0.3)], ["The letter is an offer", at("real", "an offer", -0.2)], ["Ignore it, and you owe nothing", at("real", "ignore", -0.2)], ["Usually not your water company", at("utility", "not from", -0.2)]];
@@ -24,11 +24,11 @@ film({
     }
     o += step(span(t, 0.25, at("real") - 0.1, 0.45), null, "Letter from American Water Resources?", "What it is, and what to ask before you sign");
     if (room) {
-      const [cx, cy, z] = camera(t, [[0, 420, 960, 0.86], [at("pipe", "", -0.3), 420, 960, 0.86, 0.1], [at("pipe", "on your side", -0.3), 420, 1060, 1.3, 1.4], [at("price", "", -0.3), 330, 960, 0.98, 1.2], [at("not", "wet", -0.5), 1000, 720, 1.1, 1.5]]);
+      const [cx, cy, z] = camera(t, [[0, 250, 960, 0.9], [at("pipe", "", -0.3), 250, 960, 0.9, 0.1], [at("pipe", "on your side", -0.3), 420, 1060, 1.3, 1.4], [at("price", "", -0.3), 330, 960, 0.98, 1.2], [at("not", "wet", -0.5), 1000, 830, 1.1, 1.5]]);
       const lit = go(t, at("pipe", "pipe buried"), 0.6), leak = go(t, at("pipe", "a break"), 1.2);
       let w = house({ t, lit, burst: t > at("not") ? goOut(t, at("not") - 0.4, 1.2) : 0 });
       if (leak > 0) w += `<ellipse cx="400" cy="1230" rx="${120 * leak}" ry="${46 * leak}" fill="${C.water}" fill-opacity=".45"/>` + path("M388 1188 l14 12 M414 1186 l-10 26", C.hot, 7, `stroke-opacity="${leak}"`);
-      if (t > at("pipe") && t < at("not", "wet")) w += label(span(t, at("pipe", "between"), at("not", "wet"), 0.5), 400, 1180, 400, 1040, "Your side of the pipe", z) + label(span(t, at("pipe", "street"), at("price"), 0.5), -500, 1110, -420, 1230, "The water company's side", z, { color: "#5B6472" });
+      if (t > at("pipe") && t < at("not", "wet")) w += label(span(t, at("pipe", "between"), at("not", "wet"), 0.5), 400, 1180, 400, 1040, "Your side of the pipe", z) + label(span(t, at("pipe", "street"), at("pipe", "on your side"), 0.5), -330, 1110, -300, 850, "The water company's side", z, { color: "#5B6472" });
       o += g(`opacity="${go(t, at("pipe") - 0.35, 0.4) * (1 - go(t, at("ask") - 0.45, 0.35))}"`, world(cx, cy, z, w));
     }
     const S = (a, b, hd, s) => step(span(t, a, b, 0.45), null, hd, s);

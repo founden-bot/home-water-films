@@ -70,9 +70,9 @@ film({
     o += S("1", at("electric", "switch"), at("wet"), "Electric: breaker off", "A double breaker, usually marked water heater");
     o += S("!", at("wet"), at("cold"), "Standing water by the panel?", "Stay away from it and call your electric company.");
     o += S("2", at("cold", "cold"), at("dry"), "Close the cold water valve", lever ? "Lever: across the pipe is closed" : t > at("round") ? "Round handle: clockwise until it stops" : "No valve there? Close the main one for the house.");
-    o += S("3", at("dry", "watch", -0.6), at("drain"), "Dry it. Watch where water comes back.", "On a gas heater a little can be condensation: it stops once the water is hot");
+    o += S("3", at("dry", "watch", -0.6), at("drain"), "Dry it, then watch for new water", "On a gas heater a little can be condensation: it stops once the water is hot");
     o += S(null, at("drain", "that valve"), at("relief"), "Drain valve: repair", "Tightened or replaced, the tank stays");
-    o += S(null, at("relief", "letting"), at("top"), "Relief valve: have it checked", "Water too hot, or the valve is worn. Never plug it.");
+    o += S(null, at("relief", "the relief"), at("top"), "Relief valve: have it checked", "Water too hot, or the valve is worn. Never plug it.");
     o += S(null, at("top", "a fitting"), at("tank"), "Fitting on top: repair", null);
     o += S(null, at("tank", "that can't", -0.2), at("serial"), "Rusted tank: replace the heater", null);
     o += S("4", at("serial", "read", -0.2), at("page"), "Read the serial number first", "The maker may still owe you a tank or parts");
