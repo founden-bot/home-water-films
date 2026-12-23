@@ -1,0 +1,28 @@
+# Draws the films of this repository and puts them on a release: "stills" (one picture per spoken line) or "film".
+name: draw
+on:
+  workflow_dispatch:
+    inputs:
+      kind: { description: "stills or film", required: true, default: film }
+      films: { description: 'JSON list of films, such as ["leak"]', required: true }
+permissions: { contents: write }
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { film: "${{ fromJSON(inputs.films) }}" }
+    env: { FILM_HOME: "${{ github.workspace }}", FFMPEG: ffmpeg, FILM_WORKERS: 4, FILM_PRESET: medium, FILM: "${{ matrix.film }}", KIND: "${{ inputs.kind }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - run: node render.mjs "$FILM" "$KIND"
+      - run: |
+          cd "out/$FILM"
+          gh release view "$KIND" >/dev/null 2>&1 || gh release create "$KIND" --title "$KIND" --notes "Drawn by the draw workflow." || true
+          if [ "$KIND" = stills ]; then cp sheet.jpg "$FILM-sheet.jpg"; gh release upload "$KIND" --clobber "$FILM-sheet.jpg"
+          else cp film.mp4 "$FILM.mp4"; cp en.srt "$FILM.en.srt"; cp cover.jpg "$FILM.jpg"; cp times.json "$FILM.json"; gh release upload "$KIND" --clobber "$FILM.mp4" "$FILM.en.srt" "$FILM.jpg" "$FILM.json"; fi
