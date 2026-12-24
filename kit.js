@@ -330,6 +330,37 @@ function house(s) {
   return o;
 }
 
+// ---- The drying machines and the wet room they stand in (the films kit and fans) ----
+
+/** A carpet fan from the side, its nozzle to the left (dir 1) or right (-1), standing on y. */
+function fan(x, y, t, p, dir = 1) {
+  if (p <= 0) return "";
+  const spin = [0, 45, 90, 135].map((d) => `<line x1="-38" y1="0" x2="38" y2="0" stroke="#C9D1DA" stroke-width="6" transform="rotate(${d + t * 420})"/>`).join("");
+  const air = [0, 1, 2].map((i) => path(`M-150 ${34 + i * 20} H-${250 - i * 18}`, C.water, 6, `stroke-dasharray="26 22" stroke-dashoffset="${t * 160 + i * 14}" stroke-opacity=".75"`)).join("");
+  return g(`opacity="${p}" transform="translate(${x} ${y - 88 - (1 - p) * 50}) scale(${dir} 1)"`, `<ellipse cx="-20" cy="90" rx="130" ry="14" fill="url(#shade)"/>` + (p > 0.95 ? air : "") +
+    `<path d="M-142 24 H-60 L-30 -60 A78 78 0 1 1 20 86 H-142 Q-150 86 -150 78 V32 Q-150 24 -142 24 Z" fill="${C.navy}"/>` + rect(-150, 24, 16, 62, "#0C2C4E", 5) +
+    circle(18, 6, 56, "#0C2C4E") + g(`transform="translate(18 6)"`, spin) + circle(18, 6, 56, "none", `stroke="#6B7683" stroke-width="7"`) + circle(18, 6, 13, "#8C97A4") + path("M-12 -70 Q18 -112 52 -66", "#39434F", 13));
+}
+/** The dehumidifier, from the front, its hose running off. */
+function dryer(x, y, t, p) {
+  if (p <= 0) return "";
+  return g(`opacity="${p}" transform="translate(${x} ${y - (1 - p) * 50})"`, `<ellipse cx="0" cy="2" rx="170" ry="20" fill="url(#shade)"/>` + path("M104 -46 Q190 -40 210 -6 T330 4", C.steelDark, 12) + path("M104 -46 Q190 -40 210 -6 T330 4", C.water, 5, `stroke-dasharray="10 26" stroke-dashoffset="${-t * 70}"`) +
+    path("M-92 -300 V-372 H92 V-300", "#39434F", 15) + rect(-116, -312, 232, 296, C.blue, 24) + rect(-116, -312, 232, 74, "#0862A0", 24) + rect(-74, -294, 148, 40, "#0F2238", 8) + text(0, -264, "DRYING", 25, { mono: true, weight: 700, anchor: "middle", fill: C.waterLight }) +
+    Array.from({ length: 7 }, (_, i) => rect(-84, -212 + i * 23, 168, 10, "#0862A0", 5)).join("") + circle(-78, -14, 26, "#2B3440") + circle(78, -14, 26, "#2B3440") + circle(-78, -14, 10, C.steel) + circle(78, -14, 10, C.steel));
+}
+/** The air scrubber: air in at the round filter, clean air out on top. */
+function scrubber(x, y, t, p) {
+  if (p <= 0) return "";
+  const dust = p > 0.95 ? [0, 1, 2, 3, 4].map((i) => { const k = (t * 0.45 + i * 0.2) % 1; return circle(mix(-250, -92, k), -96 + Math.sin(i * 2.4) * 74 * (1 - k), 7, C.steelDark, `fill-opacity="${0.8 * Math.min(1, k * 5) * (1 - k * 0.5)}"`); }).join("") : "";
+  return g(`opacity="${p}" transform="translate(${x} ${y - (1 - p) * 50})"`, `<ellipse cx="0" cy="2" rx="160" ry="18" fill="url(#shade)"/>` + rect(-120, -206, 240, 196, "#5B6472", 20) + rect(-120, -206, 240, 40, "#39434F", 20) + circle(-26, -92, 66, "#2B3440") + circle(-26, -92, 54, C.card) +
+    Array.from({ length: 5 }, (_, i) => rect(-68, -130 + i * 17, 84, 7, C.line, 3)).join("") + rect(60, -140, 40, 12, C.ok, 6) + rect(60, -116, 40, 12, C.steel, 6) + rect(-96, -14, 44, 16, "#2B3440", 5) + rect(52, -14, 44, 16, "#2B3440", 5) + dust);
+}
+/** The wet room, cut open: `dry` 0..1 pulls the water back. */
+const wetRoom = (dry) => rect(-400, -300, 2800, 920, "url(#wallG)") + rect(-400, 596, 2800, 34, "#FFFFFF", 0, `stroke="${C.line}" stroke-width="3"`) + rect(-400, 630, 2800, 900, "#D9CDBB") +
+  rect(160, 130, 300, 330, "#DCEBF6", 8, `stroke="#FFFFFF" stroke-width="18"`) + rect(301, 130, 18, 330, "#FFFFFF") + rect(150, 452, 320, 22, "#FFFFFF", 4) +
+  `<path d="M-400 596 V${560 + 30 * dry} Q200 ${520 + 70 * dry} 700 ${552 + 40 * dry} T1500 ${540 + 50 * dry} T2400 ${560 + 30 * dry} V596 Z" fill="${C.waterLight}" fill-opacity="${0.55 * (1 - dry)}"/>` +
+  `<ellipse cx="960" cy="800" rx="${1160 - 500 * dry}" ry="${150 - 60 * dry}" fill="${C.water}" fill-opacity="${0.42 * (1 - 0.6 * dry)}"/><ellipse cx="820" cy="770" rx="${700 - 300 * dry}" ry="${70 - 30 * dry}" fill="${C.waterLight}" fill-opacity="${0.6 * (1 - 0.7 * dry)}"/>`;
+
 // ---- The film ----
 
 const FILM = { spec: null, times: {}, total: 0 };
