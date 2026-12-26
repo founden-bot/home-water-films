@@ -12,6 +12,7 @@ browser), timed to its spoken lines and encoded here by the `draw` workflow. The
 | `warranty` | Whether a water heater is still under its maker's warranty | [waterdamagerepair.now/warranty](https://waterdamagerepair.now/warranty) |
 | `awr` | The letter from American Water Resources | [waterdamagerepair.now/awr](https://waterdamagerepair.now/awr) |
 | `kit` | What it costs to start a water damage restoration business | [waterdamagerepair.now/kit](https://waterdamagerepair.now/kit) |
+| `calentador`, `gotera`, `llave` | In Spanish: a leaking water heater, rain through the ceiling, and where the main water valve is | [waterdamagerepair.now/calentador](https://waterdamagerepair.now/calentador) |
 
 - `kit.js` draws: a gas and an electric heater, valves that turn, a breaker panel, a house cut open, labels, serial numbers taken apart.
 - `scripts/<film>.js` is one film: its lines and its picture at every moment.

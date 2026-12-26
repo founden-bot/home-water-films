@@ -24,4 +24,4 @@ jobs:
           cd "out/$FILM"
           gh release view "$KIND" >/dev/null 2>&1 || gh release create "$KIND" --title "$KIND" --notes "Drawn by the draw workflow." || true
           if [ "$KIND" = stills ]; then cp sheet.jpg "$FILM-sheet.jpg"; gh release upload "$KIND" --clobber "$FILM-sheet.jpg"
-          else cp film.mp4 "$FILM.mp4"; cp en.srt "$FILM.en.srt"; cp cover.jpg "$FILM.jpg"; cp times.json "$FILM.json"; gh release upload "$KIND" --clobber "$FILM.mp4" "$FILM.en.srt" "$FILM.jpg" "$FILM.json"; fi
+          else cp film.mp4 "$FILM.mp4"; srt=$(ls *.srt | head -1); cp "$srt" "$FILM.$srt"; cp cover.jpg "$FILM.jpg"; cp times.json "$FILM.json"; gh release upload "$KIND" --clobber "$FILM.mp4" "$FILM.$srt" "$FILM.jpg" "$FILM.json"; fi

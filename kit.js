@@ -6,7 +6,7 @@
  * A film is a file in scripts/ that calls film({...}): its lines (what is said, each one spoken separately so its length is known)
  * and draw(t, at), where at("b") is the moment line b starts and at("b", "breaker") the moment it says "breaker".
  */
-const W = 1920, H = 1080;
+const W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080; // TALL: lines.mjs, from the script itself
 const C = {
   ink: "#111827", muted: "#5B6472", soft: "#8A93A0", line: "#D3D9E1", bg: "#F6F7F9", wall: "#EDF1F5", floor: "#DCE3EA", card: "#FFFFFF",
   blue: "#0A78C2", navy: "#123E6B", sky: "#E7F2F9", water: "#3FA3DB", waterLight: "#9BD0EE", steel: "#B9C2CC", steelDark: "#8C97A4",
@@ -184,9 +184,15 @@ function label(p, x, y, tx, ty, s, z, o = {}) {
 const ring = (x, y, r, t, z, col = C.blue) => { const k = (t % 1.4) / 1.4; return circle(x, y, r + 18 * k / z, "none", `stroke="${col}" stroke-width="${7 / z}" stroke-opacity="${1 - k}"`) + circle(x, y, r, "none", `stroke="${col}" stroke-width="${6 / z}"`); };
 
 const MARK = (x, y, s) => g(`transform="translate(${x} ${y}) scale(${s / 64})"`, `<rect width="64" height="64" rx="14" fill="#E7F2F9"/><circle cx="32" cy="32" r="20.5" stroke="#0A78C2" stroke-width="5" fill="none"/><path fill="#0A78C2" d="M13.81 37.5H50.19A19 19 0 0 1 13.81 37.5Z"/><path d="M32 19V32H42" stroke="#0A78C2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
-/** The address of the film's page, bottom right on every picture but the last. */
+/** The address of the film's page, bottom right on wide films and above YouTube Shorts' bottom strip on upright ones. */
 function address(slug, p = 1) {
-  const s = `waterdamagerepair.now/${slug}`, w = widthOf(s, 30, 650) + 104;
+  if (p <= 0) return "";
+  const s = `waterdamagerepair.now/${slug}`;
+  if (TALL) {
+    const w = widthOf(s, 38, 650) + 124;
+    return g(`opacity="${p}"`, rect(W / 2 - w / 2, 1440, w, 78, C.card, 39, `filter="url(#lift2)"`) + MARK(W / 2 - w / 2 + 14, 1453, 52) + text(W / 2 - w / 2 + 84, 1493, s, 38, { weight: 650 }));
+  }
+  const w = widthOf(s, 30, 650) + 104;
   return g(`opacity="${p}"`, rect(W - w - 80, H - 156, w, 64, C.card, 32, `filter="url(#lift2)"`) + MARK(W - w - 68, H - 146, 44) + text(W - w - 10, H - 114, s, 30, { weight: 650 }));
 }
 /** The closing picture: what the page does, and its address in letters big enough to copy from across a room. */
@@ -363,7 +369,7 @@ const wetRoom = (dry) => rect(-400, -300, 2800, 920, "url(#wallG)") + rect(-400,
 
 // ---- The film ----
 
-const FILM = { spec: null, times: {}, total: 0 };
+const FILM = { spec: null, times: {}, total: 0, size: [W, H] };
 function film(spec) { FILM.spec = spec; }
 /** render.mjs hands over each line's start and length once they are spoken. */
 FILM.load = (times, total) => { FILM.times = times; FILM.total = total; };

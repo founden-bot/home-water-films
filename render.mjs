@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlink
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker, isMainThread, workerData } from "node:worker_threads";
-import { DATA, need, open, recording, said } from "./lines.mjs";
+import { DATA, PACE, need, open, recording, said } from "./lines.mjs";
 
 const { Resvg } = need("@resvg/resvg-js"), FF = process.env.FFMPEG ?? join(DATA, "ffmpeg");
 const FPS = 30, LEAD = 0.45, TAIL = 3.2, WORKERS = Number(process.env.FILM_WORKERS ?? 2), RATE = 48000;
@@ -23,7 +23,7 @@ async function speak(line, lang) {
   const mp3 = recording(line, lang), raw = mp3.replace(/mp3$/, "pcm");
   if (!existsSync(mp3)) throw new Error(`"${said(line)}" is not spoken yet: run voice.mjs`);
   if (!existsSync(raw)) {
-    const cut = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.05,areverse";
+    const cut = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.05,areverse" + (PACE[lang] ? `,atempo=${PACE[lang]}` : "");
     execFileSync(FF, ["-v", "error", "-y", "-i", mp3, "-af", cut, "-ar", String(RATE), "-ac", "1", "-f", "s16le", raw]);
   }
   const pcm = readFileSync(raw); return { ...line, pcm, dur: pcm.length / 2 / RATE };
@@ -57,7 +57,7 @@ function jpeg(FILM, t, file) { const f = `${file}.png`; writeFileSync(f, draw(FI
 
 async function segment({ slug, times, total, first, count, out }) {
   const FILM = open(slug); FILM.load(times, total);
-  const enc = spawn(FF, ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "1920x1080", "-r", String(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "2", "-preset", process.env.FILM_PRESET ?? "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out], { stdio: ["pipe", "inherit", "inherit"] });
+  const enc = spawn(FF, ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", FILM.size.join("x"), "-r", String(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "2", "-preset", process.env.FILM_PRESET ?? "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out], { stdio: ["pipe", "inherit", "inherit"] });
   const ended = new Promise((ok, no) => enc.on("close", (c) => (c ? no(new Error(`encoder ${c}`)) : ok())));
   let last = "", px = null;
   for (let i = first; i < first + count; i++) {
@@ -77,7 +77,7 @@ else {
     for (const s of rest.length ? rest.map(Number) : lines.map((l) => Number((l.start + l.dur * 0.88).toFixed(1)))) { writeFileSync(join(out, `still-${s.toFixed(1).padStart(5, "0")}.png`), draw(FILM.svg(s)).asPng()); }
     const all = readdirSync(out).filter((f) => /^still-.*png$/.test(f)).sort(), rows = Math.ceil(all.length / 3);
     writeFileSync(join(out, "stills.txt"), all.map((f) => `file '${join(out, f)}'\nduration 1\n`).join(""));
-    execFileSync(FF, ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "stills.txt"), "-vf", `scale=960:-1,tile=3x${rows}:padding=10`, "-frames:v", "1", "-q:v", "4", join(out, "sheet.jpg")]);
+    execFileSync(FF, ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(out, "stills.txt"), "-vf", `scale=${FILM.size[0] / 2}:-1,tile=3x${rows}:padding=10`, "-frames:v", "1", "-q:v", "4", join(out, "sheet.jpg")]);
   } else {
     const began = Date.now(), frames = Math.round(total * FPS), size = Math.ceil(frames / WORKERS), parts = [];
     await Promise.all(Array.from({ length: WORKERS }, (_, k) => { const p = join(out, `part-${k}.mp4`); parts.push(p); return new Promise((ok, no) => new Worker(fileURLToPath(import.meta.url), { workerData: { slug, times, total, first: k * size, count: Math.min(size, frames - k * size), out: p } }).on("error", no).on("exit", (c) => (c ? no(new Error(`worker ${c}`)) : ok()))); }));

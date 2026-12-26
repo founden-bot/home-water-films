@@ -16,8 +16,11 @@ export const DATA = process.env.FILM_HOME ?? join(homedir(), ".founden-data", "f
 const own = join(DATA, "node", "package.json");
 /** The two libraries: opentype.js measures text, @resvg/resvg-js draws. */
 export const need = createRequire(existsSync(own) ? own : import.meta.url);
-/** The synthetic voices (Deepgram Aura) by language; every description says the voice is one. */
-export const VOICE = { en: "aura-2-arcas-en", es: "aura-2-nestor-es" };
+/** The synthetic voices (Deepgram Aura) by language; every description says the voice is one. The Spanish one speaks Mexican Spanish and
+ *  says English words in it, such as our address, as English (heard back 26 Dec 2026; "nestor", from Spain, garbled them). */
+export const VOICE = { en: "aura-2-arcas-en", es: "aura-2-javier-es" };
+/** How much faster than recorded a language is played: the Spanish voice takes its time. */
+export const PACE = { es: 1.12 };
 export const said = (line) => line.say ?? line.text;
 export const recording = (line, lang) => join(DATA, "voice", `${createHash("sha1").update(`${VOICE[lang]}|${said(line)}`).digest("hex").slice(0, 16)}.mp3`);
 
@@ -31,7 +34,9 @@ export function open(slug) {
     return face[f].getAdvanceWidth(String(s), size);
   };
   const image = (file) => `data:image/${file.endsWith("png") ? "png" : "jpeg"};base64,${readFileSync(join(DATA, "images", file)).toString("base64")}`;
-  const box = vm.createContext({ measure, image, Math, console });
-  vm.runInContext(readFileSync(join(HERE, "kit.js"), "utf8") + "\n" + readFileSync(join(HERE, "scripts", `${slug}.js`), "utf8") + "\n;globalThis.FILM = FILM;", box, { filename: slug });
+  const script = readFileSync(join(HERE, "scripts", `${slug}.js`), "utf8");
+  // A script that starts film({ tall: true, ... is an upright film for a phone (YouTube Shorts): 1080 wide, 1920 high
+  const box = vm.createContext({ measure, image, Math, console, TALL: /^film\(\{\s*tall: true/m.test(script) });
+  vm.runInContext(readFileSync(join(HERE, "kit.js"), "utf8") + "\n" + script + "\n;globalThis.FILM = FILM;", box, { filename: slug });
   return box.FILM;
 }
